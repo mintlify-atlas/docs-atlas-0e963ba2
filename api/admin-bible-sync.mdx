@@ -102,10 +102,8 @@ Fetches a single chapter from the API.Bible REST API, parses the HTML/USFM-based
 
 ```json
 {
-  "status": "ok",
-  "book": 1,
-  "chapter": 1,
-  "verses_saved": 31
+  "success": true,
+  "verses_imported": 31
 }
 ```
 
@@ -162,7 +160,7 @@ Fetches a single chapter from the API.Bible REST API, parses the HTML/USFM-based
 
 ---
 
-## POST /api/admin/bible-sync/\<version\_key\>/finish/
+## GET /api/admin/bible-sync/\<version\_key\>/finish/
 
 Marks a version sync as complete by updating the `ApiBibleSyncStatus.last_synced_at` timestamp to the current time. This resets the `days_passed` counter and clears the `needs_sync` flag for the version.
 
@@ -175,7 +173,7 @@ Marks a version sync as complete by updating the `ApiBibleSyncStatus.last_synced
 **Success response**
 
 ```json
-{"status": "finished", "version": "nbla"}
+{"success": true}
 ```
 
 ---
@@ -193,7 +191,7 @@ Marks a version sync as complete by updating the `ApiBibleSyncStatus.last_synced
     For every book number returned by setup, iterate through chapter numbers starting at 1 and call `GET /api/admin/bible-sync/<version_key>/sync/<libro>/<cap>/` for each. Continue incrementing the chapter number until the response contains `"end_of_book": true` (HTTP 200 with a `404` from API.Bible), which signals the book has no more chapters.
   </Step>
   <Step title="Record completion">
-    After all 66 books and their chapters have been synced, call `POST /api/admin/bible-sync/<version_key>/finish/` to save the current timestamp as `last_synced_at`. This prevents the version from appearing as needing a sync for the next 30 days.
+    After all 66 books and their chapters have been synced, call `GET /api/admin/bible-sync/<version_key>/finish/` to save the current timestamp as `last_synced_at`. This prevents the version from appearing as needing a sync for the next 30 days.
   </Step>
 </Steps>
 

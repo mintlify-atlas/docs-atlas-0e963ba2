@@ -1,5 +1,5 @@
 ---
-title: "YouVersion Platform API Endpoints"
+title: "YouVersion Bible Proxy — List Versions and Fetch Chapters"
 sidebarTitle: "YouVersion API"
 description: "Two endpoints proxy requests to the YouVersion Platform API: list available Bible IDs and retrieve an HTML-formatted chapter from any YouVersion Bible."
 ---
@@ -123,9 +123,17 @@ Returned when one or more of `bible_id`, `book`, or `chapter` are absent from th
 }
 ```
 
-**HTTP 400 — Invalid book number**
+**HTTP 400 — Non-integer book value**
 
-Returned when `book` cannot be parsed as an integer or does not correspond to a known USFM code.
+Returned when `book` cannot be parsed as an integer.
+
+```json
+{"status": "error", "message": "book debe ser un número."}
+```
+
+**HTTP 400 — Unknown book number**
+
+Returned when `book` is a valid integer but does not correspond to a known USFM code (i.e. outside 1–66).
 
 ```json
 {"status": "error", "message": "Libro no válido: 99"}

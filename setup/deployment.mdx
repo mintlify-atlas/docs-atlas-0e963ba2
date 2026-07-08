@@ -1,7 +1,7 @@
 ---
-title: "Deploy Florilegio de la Fe to Production"
+title: "Deploying Florilegio de la Fe to a Production Server"
 sidebarTitle: "Despliegue"
-description: "Production deployment guide for Florilegio de la Fe: ALLOWED_HOSTS, DEBUG=False, WhiteNoise static files, PostgreSQL, Gunicorn/uWSGI, and security settings."
+description: "Production deployment guide for Florilegio de la Fe: ALLOWED_HOSTS, DEBUG=False, WhiteNoise static files, PostgreSQL, Gunicorn WSGI, and security settings."
 ---
 
 Desplegar Florilegio de la Fe en producción requiere atención cuidadosa a la configuración de seguridad, el servicio de archivos estáticos y la conectividad con servicios externos (Brevo, PayPal, API Bíblica). El archivo `settings.py` ya incluye lógica condicional para activar automáticamente las protecciones de seguridad de Django cuando `DJANGO_DEBUG` es `False`, por lo que el punto de partida es asegurarse de que las variables de entorno de producción estén correctamente configuradas.

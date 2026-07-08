@@ -1,7 +1,7 @@
 ---
-title: "Study Notes API: Save and Retrieve User Studies"
+title: "User Bible Study Notes API: Save and Retrieve Notes"
 sidebarTitle: "Estudios"
-description: "POST /api/estudios/guardar/ saves or updates a personal Bible study note. GET /api/estudios/<id>/ retrieves a saved study. Requires login; plan limits apply."
+description: "Save or update a personal Bible study note (POST) or retrieve one by ID (GET). Requires login. Plan limits: free 3, premium 100, pro unlimited."
 ---
 
 Authenticated users can save personal Bible study notes directly from the interactive Bible study tool. Each note stores a free-form title, a Bible reference string (e.g. `"Juan 3:16"`), and full HTML content authored by the user. The number of notes a user can create is governed by their subscription plan — free accounts are capped at 3 notes, premium accounts at 100, and pro accounts have no limit.

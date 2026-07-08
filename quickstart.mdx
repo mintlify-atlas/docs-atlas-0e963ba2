@@ -1,7 +1,7 @@
 ---
-title: "Get Started with Florilegio de la Fe in 5 Steps"
+title: "Guía rápida: entorno local de Florilegio de la Fe"
 sidebarTitle: "Quickstart"
-description: "Set up the Florilegio de la Fe development environment locally: clone, install Python deps, configure .env, migrate the database, and run the dev server."
+description: "Levanta Florilegio de la Fe en 6 pasos: clona el repo, instala dependencias Python, configura .env, migra la base de datos y arranca el servidor Django."
 ---
 
 Esta guía te lleva desde cero hasta tener el servidor de desarrollo de Florilegio de la Fe corriendo en tu máquina local, con la base de datos migrada, un superusuario creado y la interfaz de administración disponible en `http://localhost:8000/admin/`. Al finalizar, podrás explorar el panel, crear contenido de prueba y, opcionalmente, importar los datos bíblicos completos (texto, morfología hebrea, concordancia de Strong).
@@ -132,24 +132,34 @@ El directorio `main_florife/management/commands/` contiene comandos de administr
 Ejecuta los comandos en este orden recomendado:
 
 ```bash
-# 1. Genera los registros de libros de la Biblia (Génesis → Apocalipsis)
+# 1. Importa versículos de la Reina Valera 1960 (crea registros VersiculoBiblia)
+#    Este paso es necesario antes de ejecutar generar_libros
+python manage.py import_rv1960
+
+# 2. Genera los registros de libros de la Biblia (Génesis → Apocalipsis)
+#    Lee los versículos ya importados para construir la estructura de capítulos
 python manage.py generar_libros
 
-# 2. Importa el texto bíblico (versículos por versión)
+# 3. Importa el interlineal del Nuevo Testamento griego (OGNT + morfología RMAC)
 python manage.py import_biblia
 
-# 3. Importa la morfología hebrea desde los datos OSHB/morphHB
+# 4. Importa la morfología hebrea desde los datos OSHB/morphHB
 #    (requiere que los archivos de biblia/morphhb/ estén presentes)
 python manage.py import_morphhb
 
-# 4. Importa la concordancia de Strong
+# 5. Importa la concordancia de Strong
 python manage.py import_strong_concord
 ```
 
+<Warning>
+  El comando `generar_libros` lee desde la tabla `VersiculoBiblia` para construir la estructura de capítulos de cada libro. Debes ejecutar `import_rv1960` (u otro comando de importación de versículos) **antes** de ejecutar `generar_libros`; de lo contrario, ningún libro será creado.
+</Warning>
+
 | Comando | Modelos que puebla | Descripción |
 |---|---|---|
-| `generar_libros` | `LibroBiblia` | Crea los 66 registros de libros canónicos con su número, nombre, testamento y estructura de capítulos. |
-| `import_biblia` | `VersiculoBiblia`, `PalabraBiblia`, `TraduccionLiteral`, `Morfologia` | Importa el texto del Nuevo Testamento griego (OGNT) con su morfología RMAC y traducciones. |
+| `import_rv1960` | `VersiculoBiblia` | Importa todos los versículos de la Reina Valera 1960 desde archivos JSON locales en `data/biblia_rv1960/`. Requerido antes de `generar_libros`. |
+| `generar_libros` | `LibroBiblia` | Crea los 66 registros de libros canónicos con su número, nombre, testamento y estructura de capítulos. Requiere que `VersiculoBiblia` ya esté poblada. |
+| `import_biblia` | `PalabraBiblia`, `TraduccionLiteral`, `Morfologia` | Importa el texto del Nuevo Testamento griego (OGNT) con su morfología RMAC y traducciones literales desde archivos CSV en `biblia/`. |
 | `import_morphhb` | `PalabraHebreo`, `TraduccionHebreo`, `MorfologiaHebreo` | Importa las palabras del Antiguo Testamento hebreo desde los archivos `biblia/morphhb/` con códigos morphHB y números de Strong. |
 | `import_strong_concord` | `StrongConcord` | Importa las entradas de la concordancia de Strong para la búsqueda por número de Strong en la herramienta interlineal. |
 

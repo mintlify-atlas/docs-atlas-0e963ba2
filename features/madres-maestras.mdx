@@ -1,7 +1,7 @@
 ---
-title: "Madres Maestras: Teaching Resources for Children"
+title: "Madres Maestras: Biblical Teaching Resources for Children"
 sidebarTitle: "Madres Maestras"
-description: "Sección Madres Maestras de Florilegio: recursos de enseñanza bíblica organizados por categoría de edad, con pasaje, versículo clave, objetivo, materiales y contenido completo."
+description: "Madres Maestras en Florilegio: lecciones bíblicas por rango etario, con pasaje, versículo clave, objetivo pedagógico, materiales y tiempo estimado."
 ---
 
 La sección **Madres Maestras** de Florilegio está diseñada para apoyar a madres, educadoras y líderes de grupos de niños en su labor de transmitir la fe. Cada recurso es una lección bíblica completa estructurada pedagógicamente: incluye el pasaje de referencia, un versículo clave para memorizar, el objetivo de la enseñanza, la lista de materiales necesarios, el tiempo estimado y el desarrollo íntegro de la lección en HTML enriquecido. Los recursos están organizados por **categoría de edad**, lo que permite a las educadoras encontrar rápidamente el material apropiado para su grupo.
@@ -47,16 +47,16 @@ class MadreMaestraResource(models.Model):
 
     title         = models.CharField(max_length=255)
     slug          = models.SlugField(unique=True)
-    age_category  = models.ForeignKey(AgeCategory, related_name="resources")
+    age_category  = models.ForeignKey(AgeCategory, on_delete=models.CASCADE, related_name="resources")
     image_url     = models.URLField(max_length=500, blank=True, null=True)
-    bible_passage = models.CharField(max_length=200)   # Ej: "Juan 3:16"
-    key_verse     = models.CharField(max_length=300)   # Versículo para memorizar
-    objective     = models.TextField()                 # Objetivo pedagógico
-    materials     = models.TextField()                 # Materiales necesarios
-    time_minutes  = models.IntegerField()              # Duración estimada en minutos
-    content       = models.TextField()                 # Lección completa en HTML
-    summary       = models.TextField()                 # Resumen corto para la tarjeta
-    tags          = models.JSONField(default=list)     # Etiquetas temáticas
+    bible_passage = models.CharField(max_length=200, blank=True, null=True)   # Ej: "Juan 3:16"
+    key_verse     = models.CharField(max_length=300, blank=True, null=True)   # Versículo para memorizar
+    objective     = models.TextField(blank=True, null=True)                   # Objetivo pedagógico
+    materials     = models.TextField(blank=True, null=True)                   # Materiales necesarios
+    time_minutes  = models.IntegerField(blank=True, null=True)                # Duración estimada en minutos
+    content       = models.TextField(blank=True, null=True)                   # Lección completa en HTML
+    summary       = models.TextField(blank=True, null=True)                   # Resumen corto para la tarjeta
+    tags          = models.JSONField(default=list)                            # Etiquetas temáticas
     status        = models.CharField(max_length=20, default='revision')
     created_at    = models.DateTimeField(auto_now_add=True)
     updated_at    = models.DateTimeField(auto_now=True)
@@ -72,14 +72,14 @@ class MadreMaestraResource(models.Model):
 | `title` | `CharField(255)` | Título de la lección |
 | `slug` | `SlugField` | URL amigable única |
 | `age_category` | `FK(AgeCategory)` | Grupo etario al que va dirigida |
-| `image_url` | `URLField` | URL de la imagen ilustrativa (opcional) |
-| `bible_passage` | `CharField(200)` | Pasaje bíblico principal (ej. `Marcos 10:13-16`) |
-| `key_verse` | `CharField(300)` | Versículo clave para memorización |
-| `objective` | `TextField` | Objetivo pedagógico de la lección |
-| `materials` | `TextField` | Lista de materiales necesarios |
-| `time_minutes` | `IntegerField` | Tiempo estimado de la actividad en minutos |
-| `content` | `TextField` | Desarrollo completo de la lección en HTML |
-| `summary` | `TextField` | Texto breve para la tarjeta de vista previa |
+| `image_url` | `URLField` (opcional) | URL de la imagen ilustrativa |
+| `bible_passage` | `CharField(200)` (opcional) | Pasaje bíblico principal (ej. `Marcos 10:13-16`) |
+| `key_verse` | `CharField(300)` (opcional) | Versículo clave para memorización |
+| `objective` | `TextField` (opcional) | Objetivo pedagógico de la lección |
+| `materials` | `TextField` (opcional) | Lista de materiales necesarios |
+| `time_minutes` | `IntegerField` (opcional) | Tiempo estimado de la actividad en minutos |
+| `content` | `TextField` (opcional) | Desarrollo completo de la lección en HTML |
+| `summary` | `TextField` (opcional) | Texto breve para la tarjeta de vista previa |
 | `tags` | `JSONField` | Lista de etiquetas temáticas (ej. `["amor", "niños", "salvación"]`) |
 | `status` | `CharField` | `revision` (no visible) o `liberado` (visible en el sitio) |
 | `created_at` | `DateTimeField` | Fecha de creación (automática) |

@@ -1,7 +1,7 @@
 ---
-title: "Florilegio API Reference: Internal REST Endpoints"
+title: "Florilegio API Reference: All Internal REST Endpoints"
 sidebarTitle: "Overview"
-description: "Overview of Florilegio's internal REST API: authentication model, rate limits, response envelope, error format, and a full index of all available endpoints."
+description: "Overview of Florilegio's internal REST API: authentication model, rate limits, response envelope, error format, and index of all available endpoints."
 ---
 
 Florilegio exposes an internal REST API served directly by the Django application. These endpoints are consumed by AJAX calls from the frontend study interface and the admin control panel — they are **not** a public third-party API. There are no API keys for external consumers; access is governed entirely by Django's session-based authentication and same-origin CSRF protection, as appropriate to each endpoint.
@@ -28,7 +28,7 @@ Florilegio uses [`django-ratelimit`](https://django-ratelimit.readthedocs.io/) t
 | `/api/perfil/avatar/` | POST | user\_or\_ip | 10 / hour |
 
 <Note>
-  The YouVersion proxy endpoints (`/api/youversion/bibles/` and `/api/youversion/chapter/`) do not currently apply a `django-ratelimit` decorator; they rely on upstream YouVersion API limits instead.
+  The YouVersion proxy endpoints (`/api/youversion/bibles/` and `/api/youversion/chapter/`) and the Strong's lookup endpoint (`/api/strong/<numero>/`) do not apply a `django-ratelimit` decorator. The YouVersion endpoints rely on upstream YouVersion API limits; `/api/strong/` has no additional rate-limit protection.
 </Note>
 
 ## Formato de respuesta

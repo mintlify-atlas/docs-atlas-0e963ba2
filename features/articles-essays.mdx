@@ -1,7 +1,7 @@
 ---
-title: "Articles, Essays and Author Portal in Florilegio"
+title: "Articles, Essays, and the Author Portal in Florilegio"
 sidebarTitle: "Artículos y Ensayos"
-description: "Sistema editorial de Florilegio: modelos Article y Essay con categorías, etiquetas, autores, estados de publicación, paginación y portal de autores para crear contenido."
+description: "Sistema editorial de Florilegio con modelos Article y Essay, estados de publicación, paginación, búsqueda y portal de autores para crear contenido."
 ---
 
 Florilegio de la Fe opera un sistema editorial dual que distingue entre **artículos** y **ensayos**. Los artículos son piezas breves o de mediana extensión orientadas a la divulgación teológica, histórica o biográfica, ideales para lectores que buscan reflexiones accesibles. Los ensayos, por su parte, son escritos de mayor profundidad académica o meditativa, con secciones bien delimitadas; la plataforma genera automáticamente una tabla de contenidos navegable a partir de los encabezados del contenido HTML. Ambos tipos comparten el mismo ciclo de vida editorial — creación, revisión y publicación — y están organizados por categorías e indexados para búsqueda de texto completo.
@@ -154,7 +154,7 @@ El portal de autores permite a usuarios con un perfil `Author` vinculado a su `U
     `GET /autores/articulo/nuevo/` — Formulario de creación. Al guardar, el slug se genera automáticamente desde el título y se asegura su unicidad.
   </Card>
   <Card title="Editar artículo" icon="pencil">
-    `POST /autores/articulo/<id>/editar/` — Actualiza título, contenido, categoría e imagen. Solo el autor propietario puede editar.
+    `GET/POST /autores/articulo/<id>/editar/` — Muestra el formulario de edición (GET) o actualiza título, contenido, categoría e imagen (POST). Solo el autor propietario puede editar.
   </Card>
 </CardGroup>
 

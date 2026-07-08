@@ -1,7 +1,7 @@
 ---
 title: "Environment Variables Reference for Florilegio de la Fe"
 sidebarTitle: "Variables de Entorno"
-description: "Complete reference of all .env variables required by Florilegio: database, Django core, Brevo email, PayPal subscriptions, API.Bible, and YouVersion Platform keys."
+description: "All .env variables for Florilegio de la Fe: Django core, PostgreSQL database, Brevo email, PayPal subscriptions, API.Bible, and YouVersion Platform keys."
 ---
 
 Florilegio de la Fe utiliza `python-dotenv` (versión 1.0.1) para cargar la configuración sensible desde un archivo `.env` ubicado en la raíz del proyecto, al mismo nivel que `manage.py`. El archivo `settings.py` llama a `load_dotenv()` automáticamente al arrancar, por lo que basta con definir las variables en ese archivo para que estén disponibles en toda la aplicación.

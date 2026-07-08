@@ -1,7 +1,7 @@
 ---
-title: "User Accounts, Auth, and Subscription Plans"
+title: "User Accounts, Authentication, and Subscription Plans"
 sidebarTitle: "Cuentas de Usuario"
-description: "Florilegio supports email/password registration with 6-digit verification, Google OAuth via django-allauth, and three subscription tiers (Free, Premium, Pro) with PayPal integration."
+description: "Florilegio offers email registration with 6-digit code verification, Google OAuth, and three subscription tiers (Free, Premium, Pro) with PayPal billing."
 ---
 
 Florilegio cuenta con un sistema completo de cuentas de usuario que combina autenticación propia por correo electrónico con inicio de sesión social vía Google. El registro incluye verificación por correo electrónico con código de 6 dígitos enviado a través de Brevo (ex Sendinblue). Una vez registrados, los usuarios tienen acceso a un perfil personalizable con avatar, a sus estudios bíblicos guardados y, opcionalmente, a planes de suscripción de pago que amplían los límites de uso. Los perfiles de autor están también vinculados al sistema de usuarios, habilitando el portal editorial.
@@ -228,6 +228,8 @@ class UserStudy(models.Model):
     ```
     GET /api/estudios/42/
     ```
+
+    **Límite de tasa:** 60 solicitudes por hora por usuario/IP.
 
     **Respuesta:**
 

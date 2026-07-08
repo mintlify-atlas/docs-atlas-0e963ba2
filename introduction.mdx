@@ -1,7 +1,7 @@
 ---
-title: "Florilegio de la Fe: Plataforma Cristiana de Estudio Bíblico"
+title: "Florilegio de la Fe: Plataforma de Estudio Bíblico"
 sidebarTitle: "Introducción"
-description: "Florilegio de la Fe es un proyecto Django open-source que combina artículos teológicos, ensayos, estudio bíblico interlineal en griego y hebreo, y cuentas de usuario con suscripciones."
+description: "Plataforma Django con artículos teológicos, ensayos, estudio bíblico interlineal griego/hebreo, concordancias Strong y Vine, y planes de suscripción."
 ---
 
 Florilegio de la Fe es una plataforma web construida con Django 4.2 y PostgreSQL, concebida para acompañar al creyente en el camino de profundizar su intimidad con Dios. El nombre proviene del latín *flos, flōris* ('flor') y *legĕre* ('escoger'): una colección de trozos selectos de tesoros bíblicos, históricos y espirituales. La plataforma reúne artículos teológicos, ensayos de fondo, una herramienta de estudio bíblico interlineal en griego (OGNT/RMAC) y hebreo (OSHB/morphHB), las concordancias de Strong y Vine, y una sección educativa llamada Madres Maestras, todo ello bajo un diseño editorial de paleta crema/arena que cuida la lectura y eleva el contenido.
@@ -63,11 +63,18 @@ florilegio/
 │   ├── sitemap.py         # ArticleSitemap, EssaySitemap, StaticSitemap
 │   └── management/
 │       └── commands/      # Comandos de importación de datos bíblicos
+│           ├── generar_libros.py
 │           ├── import_biblia.py
 │           ├── import_morphhb.py
-│           ├── generar_libros.py
+│           ├── import_rv1960.py
+│           ├── import_ebible_version.py
 │           ├── import_strong_concord.py
-│           └── ... (otros comandos de importación)
+│           ├── import_strong_from_json.py
+│           ├── import_contexto_libro.py
+│           ├── extract_strong_numbers.py
+│           ├── populate_espanol_hebreo.py
+│           ├── seed_data.py
+│           └── sync_bible_data.py
 │
 ├── templates/             # Plantillas HTML/Django organizadas por sección
 │

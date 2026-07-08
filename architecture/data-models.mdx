@@ -1,5 +1,5 @@
 ---
-title: "Modelos de datos de Florilegio de la Fe"
+title: "Referencia de modelos Django de Florilegio de la Fe"
 sidebarTitle: "Data Models"
 description: "Referencia de todos los modelos Django de Florilegio: Article, Essay, Bible word tables, Concordances, UserProfile, UserStudy, and more."
 ---
@@ -27,7 +27,7 @@ Perfil público de cada colaborador. Puede estar vinculado a un `User` de Django
 
 | Campo | Tipo | Notas |
 |---|---|---|
-| `user` | `OneToOneField(User)` | Opcional — `null=True` |
+| `user` | `OneToOneField(User, on_delete=CASCADE)` | Opcional — `null=True, blank=True` |
 | `name` | `CharField(150)` | Nombre público del autor |
 | `bio` | `TextField` | Biografía en texto libre |
 | `image_url` | `URLField(500)` | URL externa de la foto |

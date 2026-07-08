@@ -1,7 +1,7 @@
 ---
-title: "POST /api/paypal/subscription/activate/ — Activate Subscription Plan"
+title: "PayPal Subscription Activate: Upgrade to Premium or Pro"
 sidebarTitle: "PayPal Subscription"
-description: "After a PayPal subscription is approved by the user, call this endpoint to update the UserProfile plan to premium or pro. Requires login and a valid subscription_id."
+description: "After PayPal approves a subscription, call this endpoint to set the UserProfile plan to premium or pro. Requires login and a valid subscription_id."
 ---
 
 Florilegio de la Fe uses PayPal's JavaScript SDK to handle subscription checkout. The flow is client-driven: the PayPal JS SDK collects payment and, upon approval, hands back a `subscription_id`. Your frontend then calls this endpoint to record the activated plan on the authenticated user's `UserProfile`. The server updates the `plan` field and returns confirmation — no further redirect or webhook is required to unlock the upgraded limits.

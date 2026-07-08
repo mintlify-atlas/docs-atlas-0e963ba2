@@ -1,7 +1,7 @@
 ---
 title: "Interlinear Bible Study Tool: Greek and Hebrew Word Analysis"
 sidebarTitle: "Estudio Bíblico"
-description: "Florilegio's interlinear study tool provides word-by-word Greek (OGNT/RMAC) and Hebrew (OSHB/morphHB) morphological analysis for every verse, with Strong's number links and multiple Bible versions."
+description: "Florilegio's interlinear study tool offers Greek (OGNT/RMAC) and Hebrew (OSHB) word-by-word morphological analysis with Strong's number links per verse."
 ---
 
 La herramienta de estudio bíblico de Florilegio permite al usuario seleccionar cualquier libro, capítulo y versículo de la Biblia para ver un análisis palabra por palabra del texto original. Para el Nuevo Testamento (libros 40–66), los datos provienen del Open Greek New Testament (OGNT) con análisis morfológico RMAC. Para el Antiguo Testamento (libros 1–39), la fuente es el Open Scriptures Hebrew Bible (OSHB/morphHB). Cada palabra muestra su texto original, traducción al español, palabra raíz, código morfológico con descripción, y número de Strong vinculado a las concordancias de Strong y Vine.
@@ -141,6 +141,8 @@ El template recibe:
 ```
 GET /api/versiculo/?tipo=estudio&libro=43&capitulo=3&versiculo=16&version=rv1960
 ```
+
+**Límite de tasa:** 200 solicitudes por minuto por IP.
 
 | Parámetro | Obligatorio | Descripción |
 |---|---|---|
