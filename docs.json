@@ -1,72 +1,99 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mintlify Starter Kit",
+  "name": "Florilegio de la Fe",
+  "theme": "almond",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#18372f",
+    "light": "#849494",
+    "dark": "#c6cdcb"
   },
-  "favicon": "/favicon.svg",
-  "navigation": {
-    "pages": [
-      {
-        "group": "Getting Started",
-        "pages": [
-          "index",
-          "quickstart"
-        ]
-      }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
+  "favicon": "https://media.brand.dev/852535de-ace8-4704-a2e8-2e61c5fe995a.png",
   "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
     "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://app.mintlify.com"
+      "type": "github",
+      "href": "https://github.com/alfonsoolavarria/florilegio"
     }
-  },
-  "contextual": {
-    "options": [
-      "copy",
-      "view",
-      "chatgpt",
-      "claude",
-      "perplexity",
-      "mcp",
-      "cursor",
-      "vscode"
-    ]
   },
   "footer": {
     "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
+      "github": "https://github.com/alfonsoolavarria/florilegio"
     }
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentación",
+        "groups": [
+          {
+            "group": "Introducción",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Arquitectura",
+            "pages": [
+              "architecture/overview",
+              "architecture/data-models",
+              "architecture/tech-stack"
+            ]
+          },
+          {
+            "group": "Funcionalidades",
+            "pages": [
+              "features/articles-essays",
+              "features/bible-study",
+              "features/biblical-concordances",
+              "features/madres-maestras",
+              "features/user-accounts"
+            ]
+          },
+          {
+            "group": "Configuración y Despliegue",
+            "pages": [
+              "setup/installation",
+              "setup/environment-variables",
+              "setup/database-setup",
+              "setup/deployment"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "API Overview",
+            "pages": [
+              "api/overview"
+            ]
+          },
+          {
+            "group": "Bible Endpoints",
+            "pages": [
+              "api/versiculo",
+              "api/contexto-libro",
+              "api/strong",
+              "api/youversion"
+            ]
+          },
+          {
+            "group": "User & Study Endpoints",
+            "pages": [
+              "api/estudios",
+              "api/paypal",
+              "api/perfil"
+            ]
+          },
+          {
+            "group": "Admin Endpoints",
+            "pages": [
+              "api/admin-bible-sync"
+            ]
+          }
+        ]
+      }
+    ]
   }
 }

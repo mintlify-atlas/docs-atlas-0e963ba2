@@ -1,0 +1,114 @@
+{
+  "projectType": "saas",
+  "projectName": "Florilegio de la Fe",
+  "projectDescription": "A Django-powered Christian content platform for biblical study, theology articles, essays, and spiritual resources — featuring interlinear Bible study tools, multilingual concordances, user accounts, and subscription plans.",
+  "theme": "almond",
+  "primaryColor": "#18372f",
+  "lightColor": "#849494",
+  "darkColor": "#c6cdcb",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentación",
+        "groups": [
+          {
+            "group": "Introducción",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Arquitectura",
+            "pages": [
+              "architecture/overview",
+              "architecture/data-models",
+              "architecture/tech-stack"
+            ]
+          },
+          {
+            "group": "Funcionalidades",
+            "pages": [
+              "features/articles-essays",
+              "features/bible-study",
+              "features/biblical-concordances",
+              "features/madres-maestras",
+              "features/user-accounts"
+            ]
+          },
+          {
+            "group": "Configuración y Despliegue",
+            "pages": [
+              "setup/installation",
+              "setup/environment-variables",
+              "setup/database-setup",
+              "setup/deployment"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "API Overview",
+            "pages": [
+              "api/overview"
+            ]
+          },
+          {
+            "group": "Bible Endpoints",
+            "pages": [
+              "api/versiculo",
+              "api/contexto-libro",
+              "api/strong",
+              "api/youversion"
+            ]
+          },
+          {
+            "group": "User & Study Endpoints",
+            "pages": [
+              "api/estudios",
+              "api/paypal",
+              "api/perfil"
+            ]
+          },
+          {
+            "group": "Admin Endpoints",
+            "pages": [
+              "api/admin-bible-sync"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Biblical interlinear study tool with Greek (RMAC/OGNT) and Hebrew (OSHB/morphHB) word-level analysis",
+    "Articles and theological essays with categories, tags, author profiles, and SEO metadata",
+    "Strong's concordance and Vine's concordance integration for word definitions",
+    "Multiple Bible versions (RV1960, NBLA, NTV, RVR09, and YouVersion API) with per-chapter sync",
+    "User accounts with email verification, Google OAuth (allauth), and tiered subscription plans (free/premium/pro)",
+    "Personal Bible study notes saved per user with plan-based storage limits",
+    "Madres Maestras section: age-categorized teaching resources for mothers and educators",
+    "Author portal for content creators to submit and edit articles",
+    "Rate-limited API endpoints with bleach-sanitized content inputs",
+    "XML sitemap and robots.txt for SEO"
+  ],
+  "publicApiSurface": [
+    "GET /api/versiculo/?tipo=estudio&libro=&capitulo=&versiculo=&version=",
+    "GET /api/versiculo/?tipo=biblia&libro=&capitulo=&version=",
+    "GET /api/contexto/<libro_numero>/",
+    "GET /api/strong/<numero>/",
+    "GET /api/youversion/bibles/",
+    "GET /api/youversion/chapter/?bible_id=&book=&chapter=",
+    "POST /api/estudios/guardar/",
+    "GET /api/estudios/<study_id>/",
+    "POST /api/paypal/subscription/activate/",
+    "POST /api/perfil/avatar/",
+    "GET /api/admin/bible-status/",
+    "GET /api/admin/bible-sync/<version_key>/setup/",
+    "GET /api/admin/bible-sync/<version_key>/sync/<libro_num>/<capitulo_num>/",
+    "POST /api/admin/bible-sync/<version_key>/finish/"
+  ]
+}

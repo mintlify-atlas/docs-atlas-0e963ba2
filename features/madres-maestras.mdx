@@ -1,0 +1,145 @@
+---
+title: "Madres Maestras: Teaching Resources for Children"
+sidebarTitle: "Madres Maestras"
+description: "Sección Madres Maestras de Florilegio: recursos de enseñanza bíblica organizados por categoría de edad, con pasaje, versículo clave, objetivo, materiales y contenido completo."
+---
+
+La sección **Madres Maestras** de Florilegio está diseñada para apoyar a madres, educadoras y líderes de grupos de niños en su labor de transmitir la fe. Cada recurso es una lección bíblica completa estructurada pedagógicamente: incluye el pasaje de referencia, un versículo clave para memorizar, el objetivo de la enseñanza, la lista de materiales necesarios, el tiempo estimado y el desarrollo íntegro de la lección en HTML enriquecido. Los recursos están organizados por **categoría de edad**, lo que permite a las educadoras encontrar rápidamente el material apropiado para su grupo.
+
+## Modelo `AgeCategory`
+
+Las categorías de edad agrupan los recursos según el rango etario al que están dirigidos.
+
+```python
+class AgeCategory(models.Model):
+    name        = models.CharField(max_length=100)
+    slug        = models.SlugField(unique=True)
+    description = models.TextField(blank=True, null=True)
+    icon        = models.CharField(max_length=100, default="unicon-users")
+    sort_order  = models.IntegerField(default=0)
+
+    class Meta:
+        ordering = ['sort_order']
+```
+
+| Campo | Descripción |
+|---|---|
+| `name` | Nombre de la categoría (ej. `"Preescolares (3-5 años)"`) |
+| `slug` | Identificador URL único (ej. `preescolares`) |
+| `description` | Descripción opcional de la categoría |
+| `icon` | Clase CSS del icono (ej. `unicon-users`, `unicon-child`) |
+| `sort_order` | Orden de visualización en la página de listado |
+
+<Tip>
+  Crea las entradas de `AgeCategory` en Django Admin **antes** de añadir recursos. Los recursos requieren una categoría de edad asignada y no pueden guardarse sin ella.
+</Tip>
+
+## Modelo `MadreMaestraResource`
+
+Cada recurso representa una lección bíblica completa lista para usar en el aula o en el hogar.
+
+```python
+class MadreMaestraResource(models.Model):
+    STATUS_CHOICES = [
+        ('revision', 'En Revisión'),
+        ('liberado', 'Liberado'),
+    ]
+
+    title         = models.CharField(max_length=255)
+    slug          = models.SlugField(unique=True)
+    age_category  = models.ForeignKey(AgeCategory, related_name="resources")
+    image_url     = models.URLField(max_length=500, blank=True, null=True)
+    bible_passage = models.CharField(max_length=200)   # Ej: "Juan 3:16"
+    key_verse     = models.CharField(max_length=300)   # Versículo para memorizar
+    objective     = models.TextField()                 # Objetivo pedagógico
+    materials     = models.TextField()                 # Materiales necesarios
+    time_minutes  = models.IntegerField()              # Duración estimada en minutos
+    content       = models.TextField()                 # Lección completa en HTML
+    summary       = models.TextField()                 # Resumen corto para la tarjeta
+    tags          = models.JSONField(default=list)     # Etiquetas temáticas
+    status        = models.CharField(max_length=20, default='revision')
+    created_at    = models.DateTimeField(auto_now_add=True)
+    updated_at    = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+```
+
+### Referencia de campos
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `title` | `CharField(255)` | Título de la lección |
+| `slug` | `SlugField` | URL amigable única |
+| `age_category` | `FK(AgeCategory)` | Grupo etario al que va dirigida |
+| `image_url` | `URLField` | URL de la imagen ilustrativa (opcional) |
+| `bible_passage` | `CharField(200)` | Pasaje bíblico principal (ej. `Marcos 10:13-16`) |
+| `key_verse` | `CharField(300)` | Versículo clave para memorización |
+| `objective` | `TextField` | Objetivo pedagógico de la lección |
+| `materials` | `TextField` | Lista de materiales necesarios |
+| `time_minutes` | `IntegerField` | Tiempo estimado de la actividad en minutos |
+| `content` | `TextField` | Desarrollo completo de la lección en HTML |
+| `summary` | `TextField` | Texto breve para la tarjeta de vista previa |
+| `tags` | `JSONField` | Lista de etiquetas temáticas (ej. `["amor", "niños", "salvación"]`) |
+| `status` | `CharField` | `revision` (no visible) o `liberado` (visible en el sitio) |
+| `created_at` | `DateTimeField` | Fecha de creación (automática) |
+| `updated_at` | `DateTimeField` | Fecha de última modificación (automática) |
+
+### Propiedad `image`
+
+```python
+@property
+def image(self):
+    return {'url': self.image_url} if self.image_url else {'url': ''}
+```
+
+Esta propiedad devuelve un diccionario compatible con los templates que acceden a `resource.image.url`.
+
+## URLs disponibles
+
+<AccordionGroup>
+  <Accordion title="GET /madres/ — Listado agrupado por categoría de edad">
+    Muestra todos los recursos con `status='liberado'` agrupados por su `AgeCategory`. Las categorías aparecen en el orden definido por `sort_order`.
+
+    El template `madres_maestras.html` recibe:
+
+    ```python
+    {
+        'age_categories': age_categories,  # QuerySet de AgeCategory ordenado
+        'grouped': {
+            <AgeCategory>: [<MadreMaestraResource>, ...],
+            ...
+        }
+    }
+    ```
+
+    ```
+    GET /madres/
+    ```
+  </Accordion>
+  <Accordion title="GET /madres/<slug>/ — Detalle de un recurso">
+    Muestra el recurso con el slug indicado (solo si `status='liberado'`). El template `madre_maestra_detail.html` recibe el objeto `resource` completo con todos sus campos.
+
+    El SEO del detalle usa `resource.summary` como descripción, con fallback a `resource.objective` y luego a `resource.title`.
+
+    ```
+    GET /madres/dios-es-amor-preescolares/
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Administración y flujo editorial
+
+Los recursos de Madres Maestras se crean y gestionan exclusivamente desde el **panel de administración de Django**. El campo `status` controla la visibilidad pública:
+
+<Steps>
+  <Step title="Crear el recurso en Django Admin">
+    Un administrador crea o importa un `MadreMaestraResource` completando todos los campos relevantes. El recurso se crea con `status='revision'` por defecto y no es visible en el sitio.
+  </Step>
+  <Step title="Revisar el contenido">
+    El equipo editorial revisa el contenido, los materiales y la adecuación pedagógica del recurso. Puede editar cualquier campo desde el admin.
+  </Step>
+  <Step title="Publicar el recurso">
+    Al cambiar `status` a `liberado` y guardar, el recurso pasa a ser visible en `/madres/` y en su URL de detalle `/madres/<slug>/`.
+  </Step>
+</Steps>

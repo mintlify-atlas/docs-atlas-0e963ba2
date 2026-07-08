@@ -1,47 +1,175 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get Started with Florilegio de la Fe in 5 Steps"
+sidebarTitle: "Quickstart"
+description: "Set up the Florilegio de la Fe development environment locally: clone, install Python deps, configure .env, migrate the database, and run the dev server."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
+Esta guía te lleva desde cero hasta tener el servidor de desarrollo de Florilegio de la Fe corriendo en tu máquina local, con la base de datos migrada, un superusuario creado y la interfaz de administración disponible en `http://localhost:8000/admin/`. Al finalizar, podrás explorar el panel, crear contenido de prueba y, opcionalmente, importar los datos bíblicos completos (texto, morfología hebrea, concordancia de Strong).
 
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
+<Info>
+  **Requisitos previos**
 
-## Prerequisites
+  Antes de comenzar, asegúrate de tener instalado en tu sistema:
 
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+  - **Python 3.10 o superior** — la plataforma usa f-strings y características modernas del lenguaje.
+  - **PostgreSQL 14 o superior** — motor de base de datos requerido; `sqlite3` no es compatible con las funciones de búsqueda de `django.contrib.postgres`.
+  - **Git** — para clonar el repositorio.
+</Info>
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+  <Step title="Clonar el repositorio">
+    Clona el repositorio oficial y accede al directorio del proyecto:
 
     ```bash
-    npm install your-package
+    git clone https://github.com/alfonsoolavarria/florilegio.git
+    cd florilegio
     ```
+
+    La raíz del repositorio contiene `manage.py`, `requirements.txt`, y los directorios `florilegiofe/` y `main_florife/`.
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+
+  <Step title="Crear entorno virtual e instalar dependencias">
+    Crea un entorno virtual de Python para aislar las dependencias del proyecto y luego instálalas:
 
     ```bash
-    your-cli init
+    python -m venv .venv
+    source .venv/bin/activate        # En Windows: .venv\Scripts\activate
+    pip install -r requirements.txt
     ```
+
+    El archivo `requirements.txt` instala exactamente estas versiones:
+
+    | Paquete | Versión | Rol |
+    |---|---|---|
+    | `Django` | 4.2.11 | Framework principal |
+    | `psycopg2-binary` | 2.9.11 | Adaptador PostgreSQL |
+    | `whitenoise` | 6.6.0 | Servicio de archivos estáticos |
+    | `python-dotenv` | 1.0.1 | Carga de variables de entorno |
+    | `django-allauth` | 0.54.0 | Autenticación y OAuth social |
+    | `django-ratelimit` | 4.1.0 | Limitación de tasa en vistas |
+    | `bleach` | 6.3.0 | Saneamiento de HTML |
+    | `Pillow` | 12.2.0 | Procesamiento de imágenes |
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+
+  <Step title="Configurar variables de entorno">
+    Florilegio carga su configuración desde un archivo `.env` ubicado en la raíz del proyecto. Crea ese archivo y define al menos las variables mínimas requeridas:
 
     ```bash
-    your-cli start
+    touch .env
     ```
+
+    Contenido mínimo del archivo `.env`:
+
+    ```ini
+    # Seguridad
+    SECRET_KEY=cambia-esto-por-una-clave-secreta-larga-y-aleatoria
+
+    # Modo de desarrollo
+    DJANGO_DEBUG=True
+
+    # Base de datos PostgreSQL
+    DB_NAME=florilegio_db
+    DB_USER=tu_usuario_postgres
+    DB_PASSWORD=tu_contraseña_postgres
+    DB_HOST=localhost
+    DB_PORT=5432
+    ```
+
+    Crea la base de datos en PostgreSQL antes de continuar:
+
+    ```bash
+    psql -U postgres -c "CREATE DATABASE florilegio_db;"
+    ```
+
+    <Tip>
+      Para una referencia completa de todas las variables de entorno disponibles —incluyendo claves de Brevo (correo transaccional), PayPal (suscripciones), YouVersion y Google OAuth— consulta la guía de [Variables de entorno](/setup/environment-variables).
+    </Tip>
+  </Step>
+
+  <Step title="Aplicar migraciones">
+    Con la base de datos creada y las variables de entorno configuradas, ejecuta las migraciones para crear todas las tablas del esquema:
+
+    ```bash
+    python manage.py migrate
+    ```
+
+    Django creará las tablas de todos los modelos definidos en `main_florife/models.py`: `Article`, `Essay`, `PalabraBiblia`, `PalabraHebreo`, `LibroBiblia`, `VersiculoBiblia`, `StrongConcord`, `VineConcord`, `UserProfile`, `UserStudy`, `MadreMaestraResource` y el resto de modelos auxiliares.
+  </Step>
+
+  <Step title="Crear superusuario">
+    Crea una cuenta de administrador para acceder al panel de Django (`/admin/`) y gestionar el contenido:
+
+    ```bash
+    python manage.py createsuperuser
+    ```
+
+    El comando pedirá un correo electrónico y una contraseña. La autenticación en el panel de administración utiliza correo electrónico como identificador, tal como está configurado en `settings.py` (`ACCOUNT_AUTHENTICATION_METHOD = 'email'`).
+  </Step>
+
+  <Step title="Levantar el servidor de desarrollo">
+    Inicia el servidor de desarrollo de Django:
+
+    ```bash
+    python manage.py runserver
+    ```
+
+    Abre tu navegador y accede a:
+
+    | URL | Descripción |
+    |---|---|
+    | `http://localhost:8000/` | Página principal de Florilegio |
+    | `http://localhost:8000/admin/` | Panel de administración Django |
+    | `http://localhost:8000/articulos/` | Listado de artículos |
+    | `http://localhost:8000/estudios/` | Herramienta de estudio bíblico |
+    | `http://localhost:8000/madres/` | Sección Madres Maestras |
   </Step>
 </Steps>
 
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+## Importar datos bíblicos
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
+El directorio `main_florife/management/commands/` contiene comandos de administración para poblar la base de datos con el corpus bíblico completo. Estos comandos son opcionales para el desarrollo general, pero son necesarios para utilizar la herramienta de estudio bíblico interlineal.
+
+Ejecuta los comandos en este orden recomendado:
+
+```bash
+# 1. Genera los registros de libros de la Biblia (Génesis → Apocalipsis)
+python manage.py generar_libros
+
+# 2. Importa el texto bíblico (versículos por versión)
+python manage.py import_biblia
+
+# 3. Importa la morfología hebrea desde los datos OSHB/morphHB
+#    (requiere que los archivos de biblia/morphhb/ estén presentes)
+python manage.py import_morphhb
+
+# 4. Importa la concordancia de Strong
+python manage.py import_strong_concord
+```
+
+| Comando | Modelos que puebla | Descripción |
+|---|---|---|
+| `generar_libros` | `LibroBiblia` | Crea los 66 registros de libros canónicos con su número, nombre, testamento y estructura de capítulos. |
+| `import_biblia` | `VersiculoBiblia`, `PalabraBiblia`, `TraduccionLiteral`, `Morfologia` | Importa el texto del Nuevo Testamento griego (OGNT) con su morfología RMAC y traducciones. |
+| `import_morphhb` | `PalabraHebreo`, `TraduccionHebreo`, `MorfologiaHebreo` | Importa las palabras del Antiguo Testamento hebreo desde los archivos `biblia/morphhb/` con códigos morphHB y números de Strong. |
+| `import_strong_concord` | `StrongConcord` | Importa las entradas de la concordancia de Strong para la búsqueda por número de Strong en la herramienta interlineal. |
+
+<Tip>
+  Para la referencia completa de todas las variables de entorno disponibles, incluyendo las claves de integraciones externas (Brevo, PayPal, YouVersion, Google OAuth), consulta la guía de [Variables de entorno](/setup/environment-variables).
 </Tip>
+
+<CardGroup cols={2}>
+  <Card
+    title="Arquitectura"
+    icon="layer-group"
+    href="/architecture/overview"
+  >
+    Diagrama de componentes, rutas URL, middlewares y decisiones de infraestructura de Florilegio.
+  </Card>
+  <Card
+    title="Referencia de API"
+    icon="code"
+    href="/api/overview"
+  >
+    Endpoints disponibles: versículos, estudios de usuario, Strong, contexto de libros y sincronización bíblica.
+  </Card>
+</CardGroup>

@@ -1,0 +1,120 @@
+---
+title: "Install and Run Florilegio de la Fe Locally"
+sidebarTitle: "Instalación"
+description: "Step-by-step guide to clone Florilegio de la Fe, install Python dependencies, configure environment variables, run migrations, and start the Django development server."
+---
+
+Florilegio de la Fe es una plataforma cristiana construida con Django 4.2. Esta guía te lleva desde cero hasta tener el servidor de desarrollo ejecutándose en tu máquina local, con la base de datos configurada y el panel de administración accesible.
+
+<Info>
+  **Requisitos previos**
+
+  Antes de comenzar, asegúrate de tener instalado lo siguiente:
+  - **Python 3.10+** — [python.org/downloads](https://www.python.org/downloads/)
+  - **PostgreSQL 14+** — [postgresql.org/download](https://www.postgresql.org/download/)
+  - **Git** — [git-scm.com](https://git-scm.com/)
+</Info>
+
+<Steps>
+  <Step title="Clonar el repositorio">
+    Clona el repositorio oficial y entra al directorio del proyecto:
+
+    ```bash
+    git clone https://github.com/alfonsoolavarria/florilegio.git && cd florilegio
+    ```
+  </Step>
+
+  <Step title="Crear y activar un entorno virtual">
+    Se recomienda aislar las dependencias del proyecto en un entorno virtual de Python.
+
+    <CodeGroup>
+      ```bash Linux / macOS
+      python -m venv venv
+      source venv/bin/activate
+      ```
+
+      ```bash Windows
+      python -m venv venv
+      venv\Scripts\activate
+      ```
+    </CodeGroup>
+
+    Una vez activado, verás el prefijo `(venv)` en tu terminal.
+  </Step>
+
+  <Step title="Instalar dependencias">
+    Instala todos los paquetes declarados en `requirements.txt`:
+
+    ```bash
+    pip install -r requirements.txt
+    ```
+
+    Esto instalará las siguientes dependencias:
+
+    | Paquete | Versión | Propósito |
+    |---|---|---|
+    | `Django` | 4.2.11 | Framework web principal |
+    | `psycopg2-binary` | 2.9.11 | Adaptador PostgreSQL para Django |
+    | `whitenoise` | 6.6.0 | Servir archivos estáticos en producción |
+    | `python-dotenv` | 1.0.1 | Cargar variables de entorno desde `.env` |
+    | `django-allauth` | 0.54.0 | Autenticación social (Google OAuth) |
+    | `django-ratelimit` | 4.1.0 | Limitación de tasa en vistas y APIs |
+    | `bleach` | 6.3.0 | Sanitización de HTML en contenido de usuario |
+    | `Pillow` | 12.2.0 | Procesamiento de imágenes (portadas, avatares) |
+  </Step>
+
+  <Step title="Configurar el archivo .env">
+    Crea un archivo `.env` en la raíz del proyecto (al mismo nivel que `manage.py`) con las variables de entorno necesarias:
+
+    ```bash
+    SECRET_KEY=tu-clave-secreta-aqui
+    DJANGO_DEBUG=True
+
+    DB_NAME=florilegiofe
+    DB_USER=florife_user
+    DB_PASSWORD=yourpassword
+    DB_HOST=localhost
+    DB_PORT=5432
+    ```
+
+    Consulta la referencia completa de variables en [Variables de Entorno](/setup/environment-variables) para ver todos los parámetros disponibles, incluyendo los de Brevo, PayPal y la API Bíblica.
+  </Step>
+
+  <Step title="Aplicar migraciones">
+    Asegúrate de que PostgreSQL esté en ejecución y la base de datos exista, luego aplica las migraciones de Django:
+
+    ```bash
+    python manage.py migrate
+    ```
+
+    Consulta [Base de Datos](/setup/database-setup) para los pasos detallados de creación de la base de datos PostgreSQL y la importación de datos bíblicos.
+  </Step>
+
+  <Step title="Crear superusuario">
+    Crea una cuenta de administrador para acceder al panel de Django:
+
+    ```bash
+    python manage.py createsuperuser
+    ```
+
+    Se te pedirá un correo electrónico y contraseña.
+  </Step>
+
+  <Step title="Iniciar el servidor de desarrollo">
+    Lanza el servidor de desarrollo de Django:
+
+    ```bash
+    python manage.py runserver
+    ```
+
+    El servidor estará disponible en **http://localhost:8000**.
+  </Step>
+</Steps>
+
+## Verificar instalación
+
+<Tip>
+  Una vez que el servidor esté en marcha, visita **http://localhost:8000/admin** e inicia sesión con las credenciales del superusuario que creaste. Si el panel de administración de Django carga correctamente, la instalación fue exitosa.
+</Tip>
+
+Para el siguiente paso, sigue la guía de [Base de Datos](/setup/database-setup) para habilitar la extensión `unaccent` de PostgreSQL e importar los datos bíblicos con los comandos de gestión incluidos.

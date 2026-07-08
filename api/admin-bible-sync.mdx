@@ -1,0 +1,206 @@
+---
+title: "Admin Bible Sync API: Import Bible Versions from API.Bible"
+sidebarTitle: "Admin Bible Sync"
+description: "Four staff-only endpoints manage the synchronization of NBLA, NTV, and RVR09 Bible versions from the API.Bible service into the Florilegio database."
+---
+
+The Admin Bible Sync endpoints allow the Florilegio Django admin panel to incrementally import full Bible translations from the [API.Bible](https://scripture.api.bible/) service into the local `VersiculoBiblia` database table. All four endpoints are protected by the `@staff_member_required` decorator and will redirect unauthenticated or non-staff users to the admin login page. The `BIBLE_API_KEY` environment variable must be set to a valid API.Bible API key before any sync operation can succeed.
+
+## Supported Versions
+
+| Version Key | Bible ID | Name |
+|---|---|---|
+| `nbla` | `ce11b813f9a27e20-01` | Nueva Biblia de las Américas |
+| `ntv` | `826f63861180e056-01` | Nueva Traducción Viviente |
+| `rvr09` | `592420522e16049f-01` | Reina Valera 1909 |
+
+---
+
+## GET /api/admin/bible-status/
+
+Returns the current synchronization status for all three supported Bible versions. The admin panel calls this endpoint first to determine which versions need to be re-synced.
+
+**Auth:** Staff required (`@staff_member_required`)
+
+A version is considered to need syncing (`needs_sync: true`) when either 30 or more days have elapsed since the last successful sync, or when no `VersiculoBiblia` records exist in the database for that version.
+
+**Response**
+
+```json
+{
+  "statuses": [
+    {
+      "key": "nbla",
+      "name": "Nueva Biblia de las Américas",
+      "days_passed": 12,
+      "needs_sync": false,
+      "sync_date": "2024-01-10 14:30"
+    },
+    {
+      "key": "ntv",
+      "name": "Nueva Traducción Viviente",
+      "days_passed": 30,
+      "needs_sync": true,
+      "sync_date": "Nunca"
+    }
+  ]
+}
+```
+
+| Field | Type | Description |
+|---|---|---|
+| `key` | string | Internal version key (`nbla`, `ntv`, or `rvr09`) |
+| `name` | string | Human-readable name of the Bible translation |
+| `days_passed` | integer | Days elapsed since `last_synced_at`. Defaults to `30` when no prior sync exists |
+| `needs_sync` | boolean | `true` when `days_passed >= 30` or no verses exist for this version |
+| `sync_date` | string | Formatted timestamp (`YYYY-MM-DD HH:MM`) of the last sync, or `"Nunca"` if never synced |
+
+---
+
+## GET /api/admin/bible-sync/\<version\_key\>/setup/
+
+Returns the ordered list of book numbers that must be iterated to perform a full Bible sync. The list always contains integers 1 through 66, corresponding to Genesis through Revelation.
+
+**Auth:** Staff required
+
+<ParamField path="version_key" type="string" required>
+  The Bible version to sync. Must be one of: `nbla`, `ntv`, `rvr09`.
+</ParamField>
+
+**Response**
+
+```json
+{
+  "books": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+            21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
+            41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60,
+            61, 62, 63, 64, 65, 66]
+}
+```
+
+---
+
+## GET /api/admin/bible-sync/\<version\_key\>/sync/\<libro\_num\>/\<capitulo\_num\>/
+
+Fetches a single chapter from the API.Bible REST API, parses the HTML/USFM-based response using BeautifulSoup, extracts individual verse text, and saves or updates the corresponding `VersiculoBiblia` records in the database. Existing records for the given version, book, and chapter are deleted before the new batch is inserted via `bulk_create`.
+
+**Auth:** Staff required
+
+<ParamField path="version_key" type="string" required>
+  Bible version key. Must be one of: `nbla`, `ntv`, `rvr09`. Returns HTTP 400 with `{"error": "Versión no válida"}` if the key is unrecognized.
+</ParamField>
+
+<ParamField path="libro_num" type="integer" required>
+  Book number in the range 1–66. Internally mapped to its USFM code (e.g., `1` → `GEN`, `40` → `MAT`, `66` → `REV`) before constructing the API.Bible request URL.
+</ParamField>
+
+<ParamField path="capitulo_num" type="integer" required>
+  Chapter number within the book. Combined with the USFM book code to form the passage ID (e.g., `GEN.1` for Genesis chapter 1).
+</ParamField>
+
+**Success response**
+
+```json
+{
+  "status": "ok",
+  "book": 1,
+  "chapter": 1,
+  "verses_saved": 31
+}
+```
+
+**Error responses**
+
+| Status | Body | Cause |
+|---|---|---|
+| `400` | `{"error": "Versión no válida"}` | `version_key` is not one of the three supported values |
+| `400` | `{"error": "Libro no válido"}` | `libro_num` is not in the USFM mapping (outside 1–66) |
+| `200` | `{"error": "Not found", "end_of_book": true}` | API.Bible returned 404 — chapter does not exist in this translation (signals end of book to the caller) |
+| `400` | `{"error": "Error de la API: <code>"}` | Any other non-200 response from API.Bible is propagated |
+
+<Note>
+  The sync endpoint constructs USFM passage IDs of the form `BOOK.chapter` (e.g., `GEN.1` for Genesis chapter 1, `MAT.5` for Matthew chapter 5) and requests HTML-formatted content from the API.Bible `/chapters/{id}` endpoint. Verse numbers are parsed from `<span class="v">` elements in the returned HTML.
+</Note>
+
+**Full USFM book code mapping**
+
+| # | Code | Book | # | Code | Book |
+|---|---|---|---|---|---|
+| 1 | GEN | Genesis | 34 | NAM | Nahum |
+| 2 | EXO | Exodus | 35 | HAB | Habakkuk |
+| 3 | LEV | Leviticus | 36 | ZEP | Zephaniah |
+| 4 | NUM | Numbers | 37 | HAG | Haggai |
+| 5 | DEU | Deuteronomy | 38 | ZEC | Zechariah |
+| 6 | JOS | Joshua | 39 | MAL | Malachi |
+| 7 | JDG | Judges | 40 | MAT | Matthew |
+| 8 | RUT | Ruth | 41 | MRK | Mark |
+| 9 | 1SA | 1 Samuel | 42 | LUK | Luke |
+| 10 | 2SA | 2 Samuel | 43 | JHN | John |
+| 11 | 1KI | 1 Kings | 44 | ACT | Acts |
+| 12 | 2KI | 2 Kings | 45 | ROM | Romans |
+| 13 | 1CH | 1 Chronicles | 46 | 1CO | 1 Corinthians |
+| 14 | 2CH | 2 Chronicles | 47 | 2CO | 2 Corinthians |
+| 15 | EZR | Ezra | 48 | GAL | Galatians |
+| 16 | NEH | Nehemiah | 49 | EPH | Ephesians |
+| 17 | EST | Esther | 50 | PHP | Philippians |
+| 18 | JOB | Job | 51 | COL | Colossians |
+| 19 | PSA | Psalms | 52 | 1TH | 1 Thessalonians |
+| 20 | PRO | Proverbs | 53 | 2TH | 2 Thessalonians |
+| 21 | ECC | Ecclesiastes | 54 | 1TI | 1 Timothy |
+| 22 | SNG | Song of Solomon | 55 | 2TI | 2 Timothy |
+| 23 | ISA | Isaiah | 56 | TIT | Titus |
+| 24 | JER | Jeremiah | 57 | PHM | Philemon |
+| 25 | LAM | Lamentations | 58 | HEB | Hebrews |
+| 26 | EZK | Ezekiel | 59 | JAS | James |
+| 27 | DAN | Daniel | 60 | 1PE | 1 Peter |
+| 28 | HOS | Hosea | 61 | 2PE | 2 Peter |
+| 29 | JOL | Joel | 62 | 1JN | 1 John |
+| 30 | AMO | Amos | 63 | 2JN | 2 John |
+| 31 | OBA | Obadiah | 64 | 3JN | 3 John |
+| 32 | JON | Jonah | 65 | JUD | Jude |
+| 33 | MIC | Micah | 66 | REV | Revelation |
+
+---
+
+## POST /api/admin/bible-sync/\<version\_key\>/finish/
+
+Marks a version sync as complete by updating the `ApiBibleSyncStatus.last_synced_at` timestamp to the current time. This resets the `days_passed` counter and clears the `needs_sync` flag for the version.
+
+**Auth:** Staff required
+
+<ParamField path="version_key" type="string" required>
+  Bible version key for which to record the completion timestamp. Must be one of: `nbla`, `ntv`, `rvr09`.
+</ParamField>
+
+**Success response**
+
+```json
+{"status": "finished", "version": "nbla"}
+```
+
+---
+
+## Sync Workflow
+
+<Steps>
+  <Step title="Check sync status">
+    Call `GET /api/admin/bible-status/` to retrieve the current sync state for all three versions. Inspect `needs_sync` for each entry to decide which versions to process.
+  </Step>
+  <Step title="Get the list of books">
+    For each version that needs syncing, call `GET /api/admin/bible-sync/<version_key>/setup/` to retrieve the ordered list of book numbers (1–66) to iterate over.
+  </Step>
+  <Step title="Sync each chapter">
+    For every book number returned by setup, iterate through chapter numbers starting at 1 and call `GET /api/admin/bible-sync/<version_key>/sync/<libro>/<cap>/` for each. Continue incrementing the chapter number until the response contains `"end_of_book": true` (HTTP 200 with a `404` from API.Bible), which signals the book has no more chapters.
+  </Step>
+  <Step title="Record completion">
+    After all 66 books and their chapters have been synced, call `POST /api/admin/bible-sync/<version_key>/finish/` to save the current timestamp as `last_synced_at`. This prevents the version from appearing as needing a sync for the next 30 days.
+  </Step>
+</Steps>
+
+<Warning>
+  A full sync of all three versions (66 books × avg ~22 chapters ≈ 1,452 API calls per version) can take several minutes to complete. The Florilegio admin panel handles this process progressively using JavaScript, advancing chapter by chapter in the background to avoid timeouts. Do not close the admin panel tab while a sync is in progress.
+</Warning>
+
+<Note>
+  The `BIBLE_API_KEY` environment variable must be set to a valid API.Bible key. Requests are sent to `https://rest.api.bible/v1/bibles/{bible_id}/chapters/{USFM_passage_id}` with the key passed in the `api-key` request header. The passage ID format is `BOOK.chapter` (e.g., `GEN.1` for Genesis chapter 1, `REV.22` for Revelation chapter 22).
+</Note>
